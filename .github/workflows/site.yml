@@ -31,7 +31,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -r neuron-sim/docs/requirements.txt
       - run: mkdocs build --strict -f neuron-sim/mkdocs.yml --site-dir "$GITHUB_WORKSPACE/out/docs"
-      - run: cp site/index.html site/.nojekyll out/
+      - run: cp -r site/index.html site/404.html site/.nojekyll site/neuron-sim out/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
