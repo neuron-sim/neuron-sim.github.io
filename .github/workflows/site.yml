@@ -1,0 +1,46 @@
+# Builds the site: this repository's landing page, plus the documentation of neuron-sim/neuron-sim (mkdocs) under
+# /docs/. Runs on a push here, on demand, and every 30 minutes, so a docs change in neuron-sim reaches the site
+# within about half an hour (a push there also starts it, when the main repository's workflow can dispatch it).
+name: site
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - uses: actions/checkout@v4
+        with:
+          repository: neuron-sim/neuron-sim
+          path: neuron-sim
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r neuron-sim/docs/requirements.txt
+      - run: mkdocs build --strict -f neuron-sim/mkdocs.yml --site-dir "$GITHUB_WORKSPACE/out/docs"
+      - run: cp site/index.html site/.nojekyll out/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
