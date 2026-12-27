@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>neuron-sim</title>
+<script>
+  // Old documentation address: /neuron-sim/<page> is now /docs/<page>.
+  var p = location.pathname;
+  if (p.indexOf('/neuron-sim/') === 0 || p === '/neuron-sim') {
+    location.replace('/docs/' + p.replace(/^\/neuron-sim\/?/, '') + location.search + location.hash);
+  }
+</script>
+</head>
+<body><p>Page not found. See the <a href="/docs/">documentation</a> or <a href="https://github.com/neuron-sim/neuron-sim">GitHub</a>.</p></body>
+</html>
